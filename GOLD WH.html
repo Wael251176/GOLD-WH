@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الذهب المتكامل - متعدد الأوزان</title>
+    <!-- مكتبات PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #D4AF37 0%, #F7EF8A 100%);
+            color: #2C3E50;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        /* إعدادات الجلسة */
+        .session-settings {
+            background: #F8F9FA;
+            border: 3px solid #E9ECEF;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .settings-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* إدخال العناصر */
+        .item-input {
+            background: #FFFFFF;
+            border: 3px solid #E9ECEF;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .notes-row {
+            margin-bottom: 20px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* العناصر المحفوظة */
+        .saved-items {
+            background: #FFF3CD;
+            border: 3px solid #FFEAA7;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .items-list {
+            margin-top: 15px;
+        }
+
+        .item-card {
+            background: white;
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .item-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .item-notes {
+            color: #6C757D;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* النتائج */
+        .results {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .export-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* الجلسات المحفوظة */
+        .saved-sessions {
+            background: #E3F2FD;
+            border: 3px solid #BBDEFB;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .sessions-list {
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .session-card {
+            background: white;
+            border: 2px solid #BBDEFB;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .session-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .session-notes {
+            color: #6C757D;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* إدارة النظام */
+        .system-management {
+            background: #FFF3CD;
+            border: 3px solid #FFEAA7;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .management-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #D4AF37;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: #F8F9FA;
+            border: 2px solid #E9ECEF;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6C757D;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #D4AF37;
+            color: white;
+            border-color: #D4AF37;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .management-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        .data-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .data-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #E9ECEF;
+        }
+
+        .data-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .data-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* الأزرار */
+        .btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-primary { background: #007BFF; color: white; }
+        .btn-success { background: #28A745; color: white; }
+        .btn-warning { background: #FFC107; color: #212529; }
+        .btn-danger { background: #DC3545; color: white; }
+        .btn-info { background: #17A2B8; color: white; }
+        .btn-secondary { background: #6C757D; color: white; }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        /* النماذج */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #2C3E50;
+            font-size: 1em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            /* إزالة الأسهم من حقول الأرقام */
+            -moz-appearance: textfield;
+        }
+
+        /* إخفاء الأسهم في المتصفحات المختلفة */
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        .auto-field {
+            background-color: #F0F8FF;
+            border-color: #007BFF;
+        }
+
+        /* نمط التقرير للواتساب */
+        .whatsapp-report {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-family: Arial, sans-serif;
+            margin: 20px auto;
+        }
+        .whatsapp-header {
+            background: #25D366;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .whatsapp-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .whatsapp-total {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* تنسيق الجدول للتقرير المفصل */
+        .detailed-report {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            padding: 20mm;
+            font-family: 'Arial', sans-serif;
+            box-sizing: border-box;
+        }
+        .report-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #D4AF37;
+            padding-bottom: 15px;
+        }
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .report-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-weight: bold;
+        }
+        .report-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        .report-total {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .report-signature {
+            margin-top: 50px;
+            text-align: left;
+            border-top: 1px solid #000;
+            width: 200px;
+            padding-top: 10px;
+        }
+
+        /* التكيف مع الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .settings-grid, .settings-row, .input-grid,
+            .results-grid, .export-buttons, .action-buttons,
+            .management-form, .form-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .item-details, .session-details, .data-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .management-tabs {
+                flex-direction: column;
+            }
+        }
+
+        .section-title {
+            color: #2C3E50;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            font-weight: 700;
+            border-bottom: 3px solid #D4AF37;
+            padding-bottom: 10px;
+        }
+
+        .total-display {
+            font-size: 1.8em;
+            font-weight: 800;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.success { background: #28a745; }
+        .notification.error { background: #dc3545; }
+        .notification.warning { background: #ffc107; color: #212529; }
+        .notification.info { background: #17a2b8; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* أنماط المودال */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        /* أنماط جديدة للتاجر والمستهلك */
+        .user-type-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        .user-type-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .user-type-btn {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .user-type-btn.active {
+            border-color: #D4AF37;
+            background: #FFF9E6;
+            color: #D4AF37;
+        }
+
+        .user-type-btn.merchant.active {
+            border-color: #28a745;
+            background: #F0FFF4;
+            color: #28a745;
+        }
+
+        .user-type-btn.consumer.active {
+            border-color: #007BFF;
+            background: #F0F8FF;
+            color: #007BFF;
+        }
+
+        .price-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.9em;
+            color: #6C757D;
+        }
+
+        /* إضافة أنماط للإدارة المتقدمة */
+        .advanced-management {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .price-management-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .price-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #D4AF37;
+            padding-bottom: 10px;
+        }
+
+        .price-tab {
+            padding: 10px 15px;
+            background: #F8F9FA;
+            border: 2px solid #E9ECEF;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6C757D;
+            transition: all 0.3s ease;
+        }
+
+        .price-tab.active {
+            background: #D4AF37;
+            color: white;
+            border-color: #D4AF37;
+        }
+
+        /* أزرار جديدة */
+        .session-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .clear-all-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .new-session-btn {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        /* تحسينات للجوال */
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+            
+            input, select, textarea {
+                padding: 12px;
+                font-size: 16px;
+            }
+            
+            .section-title {
+                font-size: 1.2em;
+            }
+        }
+
+        /* تحسينات للشاشات الصغيرة جداً */
+        @media (max-width: 360px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .btn {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 نظام الذهب المتكامل</h1>
+            <p>نظام متعدد الأوزان مع الإدارة الكاملة</p>
+            <button class="btn btn-warning btn-sm toggle-management-btn" onclick="showAdminLogin()" style="margin-top: 10px;">
+                🔐 فتح الإدارة
+            </button>
+        </div>
+
+        <div class="content">
+            <!-- إعدادات الجلسة -->
+            <div class="session-settings">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 class="section-title">⚙️ إعدادات الجلسة</h2>
+                    <button class="btn new-session-btn" onclick="startNewSession()">
+                        🆕 جلسة جديدة
+                    </button>
+                </div>
+                
+                <!-- قسم نوع المستخدم -->
+                <div class="user-type-section">
+                    <label>نوع المستخدم:</label>
+                    <div class="user-type-buttons">
+                        <div class="user-type-btn merchant active" onclick="setUserType('merchant')">
+                            🏪 تاجر
+                            <div class="price-info">أسعار وكاش باك خاصة بالتجار</div>
+                        </div>
+                        <div class="user-type-btn consumer" onclick="setUserType('consumer')">
+                            👤 مستهلك
+                            <div class="price-info">أسعار وكاش باك خاصة بالمستهلكين</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label for="sessionCompany">الشركة:</label>
+                        <select id="sessionCompany" onchange="loadCompanyData()">
+                            <option value="">-- اختر الشركة --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="goldPrice">سعر الجرام عيار 21 (جنيه):</label>
+                        <input type="number" id="goldPrice" placeholder="أدخل سعر الجرام">
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="form-group">
+                        <label>نوع الحساب:</label>
+                        <div class="radio-group">
+                            <label>
+                                <input type="radio" id="calcManufacturing" name="calcType" value="manufacturing" checked onchange="toggleCalculationType()">
+                                مصنعية
+                            </label>
+                            <label>
+                                <input type="radio" id="calcCashback" name="calcType" value="cashback" onchange="toggleCalculationType()">
+                                كاش باك
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="adjustment">الإضافة/الخصم (جنيه):</label>
+                        <input type="number" id="adjustment" placeholder="+ للإضافة - للخصم">
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionNotes">ملاحظة الجلسة:</label>
+                        <input type="text" id="sessionNotes" placeholder="ملاحظة عامة للجلسة">
+                    </div>
+                </div>
+            </div>
+
+            <!-- إدخال العناصر -->
+            <div class="item-input">
+                <h2 class="section-title">📥 إدخال العناصر</h2>
+                <div class="input-grid">
+                    <div class="form-group">
+                        <label for="itemWeight">الوزن (جرام):</label>
+                        <input type="number" id="itemWeight" placeholder="أدخل الوزن" step="0.01" onchange="loadItemData()">
+                    </div>
+                    <div class="form-group">
+                        <label for="itemQuantity">الكمية:</label>
+                        <input type="number" id="itemQuantity" placeholder="عدد القطع" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label id="valueLabel" for="itemValue">المصنعية (جنيه):</label>
+                        <input type="number" id="itemValue" class="auto-field" placeholder="تلقائي" readonly>
+                    </div>
+                </div>
+                <div class="notes-row">
+                    <div class="form-group">
+                        <label for="itemNotes">ملاحظة العنصر (اختياري):</label>
+                        <input type="text" id="itemNotes" placeholder="ملاحظة خاصة بهذا العنصر">
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="saveItem()">💾 حفظ العنصر</button>
+                    <button class="btn btn-warning" onclick="clearAllFields()">🔄 مسح جميع الحقول</button>
+                    <button class="btn btn-danger" onclick="deleteAllItems()">🗑️ حذف جميع العناصر</button>
+                </div>
+            </div>
+
+            <!-- العناصر المحفوظة -->
+            <div class="saved-items">
+                <h2 class="section-title">📋 العناصر المحفوظة</h2>
+                <div class="items-list" id="itemsList">
+                    <!-- العناصر تضاف هنا -->
+                </div>
+            </div>
+
+            <!-- النتائج النهائية -->
+            <div class="results">
+                <h2 class="section-title" style="color: white;">📊 النتائج النهائية</h2>
+                <div class="results-grid">
+                    <div class="form-group">
+                        <label>إجمالي الوزن:</label>
+                        <div class="total-display" id="totalWeight">0 جرام</div>
+                    </div>
+                    <div class="form-group">
+                        <label>السعر النهائي:</label>
+                        <div class="total-display" id="totalPrice">0 جنيه</div>
+                    </div>
+                </div>
+                <div class="export-buttons">
+                    <button class="btn btn-info" onclick="exportForWhatsApp()">📱 PDF للواتساب</button>
+                    <button class="btn btn-secondary" onclick="exportDetailedPDF()">📄 PDF مفصل</button>
+                    <button class="btn btn-success" onclick="saveSession()">💾 حفظ الجلسة</button>
+                </div>
+            </div>
+
+            <!-- الجلسات المحفوظة -->
+            <div class="saved-sessions">
+                <h2 class="section-title">💾 الجلسات المحفوظة</h2>
+                <div class="sessions-list" id="sessionsList">
+                    <!-- الجلسات تظهر هنا -->
+                </div>
+            </div>
+
+            <!-- إدارة النظام -->
+            <div class="system-management" id="systemManagement" style="display: none;">
+                <h2 class="section-title">⚙️ إدارة النظام</h2>
+                
+                <div class="management-tabs">
+                    <div class="tab-btn active" onclick="showTab('companiesTab')">🏢 إدارة الشركات</div>
+                    <div class="tab-btn" onclick="showTab('weightsTab')">⚖️ إدارة الأوزان</div>
+                    <div class="tab-btn" onclick="showTab('pricesTab')">💰 إدارة الأسعار</div>
+                    <button class="btn btn-danger btn-sm" onclick="logoutAdmin()" style="margin-right: auto;">
+                        🚪 خروج
+                    </button>
+                </div>
+
+                <!-- تبويب إدارة الشركات -->
+                <div class="tab-content active" id="companiesTab">
+                    <div class="search-box">
+                        <input type="text" id="searchCompanyManage" placeholder="🔍 ابحث عن شركة..." onkeyup="searchCompaniesManage()">
+                    </div>
+                    
+                    <div class="management-form">
+                        <input type="text" id="newCompanyName" placeholder="اسم الشركة الجديدة">
+                        <button class="btn btn-primary" onclick="addNewCompany()">➕ إضافة شركة</button>
+                    </div>
+
+                    <div class="data-list" id="companiesManageList">
+                        <!-- الشركات تظهر هنا -->
+                    </div>
+                </div>
+
+                <!-- تبويب إدارة الأوزان -->
+                <div class="tab-content" id="weightsTab">
+                    <div class="search-box">
+                        <input type="text" id="searchWeightManage" placeholder="🔍 ابحث عن وزن..." onkeyup="searchWeightsManage()">
+                    </div>
+                    
+                    <div class="management-form">
+                        <select id="weightCompanySelect">
+                            <option value="">اختر الشركة</option>
+                        </select>
+                        <input type="number" id="newWeight" placeholder="الوزن (جرام)" step="0.01">
+                        <div class="price-management-grid">
+                            <input type="number" id="newManufacturingMerchant" placeholder="المصنعية للتاجر">
+                            <input type="number" id="newManufacturingConsumer" placeholder="المصنعية للمستهلك">
+                            <input type="number" id="newCashbackMerchant" placeholder="الكاش باك للتاجر">
+                            <input type="number" id="newCashbackConsumer" placeholder="الكاش باك للمستهلك">
+                        </div>
+                        <button class="btn btn-primary" onclick="addNewWeight()">➕ إضافة وزن</button>
+                    </div>
+
+                    <div class="data-list" id="weightsManageList">
+                        <!-- الأوزان تظهر هنا -->
+                    </div>
+                </div>
+
+                <!-- تبويب إدارة الأسعار -->
+                <div class="tab-content" id="pricesTab">
+                    <h3>💰 إعدادات الأسعار حسب نوع المستخدم</h3>
+                    <div class="advanced-management">
+                        <div class="price-tabs">
+                            <div class="price-tab active" onclick="showPriceTab('merchantPrices')">🏪 أسعار التاجر</div>
+                            <div class="price-tab" onclick="showPriceTab('consumerPrices')">👤 أسعار المستهلك</div>
+                        </div>
+                        
+                        <div class="price-tab-content active" id="merchantPrices">
+                            <p>إعدادات الأسعار والكاش باك الخاصة بالتجار</p>
+                            <div class="management-form">
+                                <select id="priceCompanySelectMerchant">
+                                    <option value="">اختر الشركة</option>
+                                </select>
+                                <input type="number" id="priceWeightMerchant" placeholder="الوزن (جرام)" step="0.01">
+                                <input type="number" id="priceManufacturingMerchant" placeholder="المصنعية للتاجر">
+                                <input type="number" id="priceCashbackMerchant" placeholder="الكاش باك للتاجر">
+                                <button class="btn btn-primary" onclick="updatePrice('merchant')">💾 تحديث السعر</button>
+                            </div>
+                        </div>
+                        
+                        <div class="price-tab-content" id="consumerPrices">
+                            <p>إعدادات الأسعار والكاش باك الخاصة بالمستهلكين</p>
+                            <div class="management-form">
+                                <select id="priceCompanySelectConsumer">
+                                    <option value="">اختر الشركة</option>
+                                </select>
+                                <input type="number" id="priceWeightConsumer" placeholder="الوزن (جرام)" step="0.01">
+                                <input type="number" id="priceManufacturingConsumer" placeholder="المصنعية للمستهلك">
+                                <input type="number" id="priceCashbackConsumer" placeholder="الكاش باك للمستهلك">
+                                <button class="btn btn-primary" onclick="updatePrice('consumer')">💾 تحديث السعر</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-list" id="pricesManageList">
+                        <!-- الأسعار تظهر هنا -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل الدخول -->
+    <div id="adminLoginModal" class="modal">
+        <div class="modal-content">
+            <h3>🔐 الدخول إلى الإدارة</h3>
+            <p style="color: #666; margin-bottom: 20px;">أدخل كلمة المرور للوصول إلى إدارة النظام</p>
+            <input type="password" id="adminPassword" placeholder="كلمة المرور" style="width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #ddd; border-radius: 8px;" />
+            <div class="modal-buttons">
+                <button class="btn btn-success" onclick="verifyAdmin()">دخول</button>
+                <button class="btn btn-secondary" onclick="hideAdminLogin()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- عنصر مخفي للتقرير المصغر للواتساب -->
+    <div id="whatsappReport" class="whatsapp-report" style="display: none; position: absolute; top: -1000px; left: -1000px;">
+        <div class="whatsapp-header">
+            <h3 style="margin: 0; font-size: 18px;">💎 تقرير الذهب</h3>
+            <p style="margin: 5px 0 0 0; font-size: 12px;" id="whatsappCompanyDate">الشركة - التاريخ</p>
+        </div>
+        <div id="whatsappItems">
+            <!-- العناصر تضاف هنا -->
+        </div>
+        <div class="whatsapp-total">
+            <div style="font-size: 16px;" id="whatsappTotalWeight">الإجمالي: 0 جرام</div>
+            <div style="font-size: 18px; color: #25D366;" id="whatsappTotalPrice">السعر: 0 جنيه</div>
+        </div>
+        <div style="text-align: center; margin-top: 10px; font-size: 10px; color: #666;">
+            تم الإنشاء عبر نظام الذهب المتكامل
+        </div>
+    </div>
+
+    <!-- عنصر مخفي للتقرير المفصل -->
+    <div id="detailedReport" class="detailed-report" style="display: none; position: absolute; top: -1000px; left: -1000px;">
+        <div class="report-header">
+            <h1 style="color: #D4AF37; margin-bottom: 10px;">تقرير مفصل - بيع الذهب</h1>
+            <div style="font-size: 16px; line-height: 1.6;">
+                <div><strong>الشركة:</strong> <span id="reportCompany">غير محدد</span></div>
+                <div><strong>التاريخ:</strong> <span id="reportDate">-</span></div>
+                <div><strong>سعر الجرام:</strong> <span id="reportGoldPrice">0</span> جنيه</div>
+                <div><strong>نوع الحساب:</strong> <span id="reportCalcType">مصنعية</span></div>
+                <div><strong>نوع المستخدم:</strong> <span id="reportUserType">تاجر</span></div>
+                <div><strong>الإضافة/الخصم:</strong> <span id="reportAdjustment">0</span> جنيه</div>
+            </div>
+        </div>
+        
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>الوزن (جرام)</th>
+                    <th>الكمية</th>
+                    <th>المجموع</th>
+                    <th>القيمة</th>
+                    <th>الملاحظات</th>
+                </tr>
+            </thead>
+            <tbody id="reportTableBody">
+                <!-- الصفوف تضاف هنا -->
+            </tbody>
+        </table>
+        
+        <div class="report-total">
+            <div style="font-size: 18px; margin-bottom: 10px;" id="reportTotalWeight">إجمالي الوزن: 0 جرام</div>
+            <div style="font-size: 20px; color: #28a745;" id="reportTotalPrice">السعر النهائي: 0 جنيه</div>
+        </div>
+        
+        <div class="report-signature">
+            التوقيع: _______________
+        </div>
+    </div>
+
+    <script>
+        // ========== إعدادات النظام ==========
+        const ADMIN_PASSWORD = "admin123";
+        let companiesData = JSON.parse(localStorage.getItem('companiesData')) || [];
+        let currentSession = {
+            settings: {
+                company: '',
+                calculationType: 'manufacturing',
+                goldPrice: 0,
+                adjustment: 0,
+                notes: '',
+                userType: 'merchant'
+            },
+            items: [],
+            editingItemId: null
+        };
+
+        // ========== وظائف المساعدة ==========
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function calculateGoldValue(weight) {
+            const convertedWeight = weight * (999.9 / 875);
+            const weight21 = Math.floor(convertedWeight * 100) / 100;
+            return weight21;
+        }
+
+        function calculateItemPrice(item) {
+            const goldPrice = parseFloat(document.getElementById('goldPrice').value) || 0;
+            const adjustment = parseFloat(document.getElementById('adjustment').value) || 0;
+            
+            const weight21 = calculateGoldValue(item.totalWeight);
+            const goldValue = weight21 * goldPrice;
+            
+            let additionalValue = 0;
+            let rate = item.value;
+            
+            if (currentSession.settings.calculationType === 'manufacturing') {
+                rate = item.value + adjustment;
+                additionalValue = rate * item.totalWeight;
+            } else {
+                rate = item.value + adjustment;
+                additionalValue = rate * item.totalWeight;
+            }
+            
+            let price = goldValue + additionalValue;
+            return Math.round(price);
+        }
+
+        // ========== الوظائف الجديدة ==========
+        function startNewSession() {
+            if (currentSession.items.length > 0) {
+                if (confirm('هل تريد بدء جلسة جديدة؟ سيتم مسح جميع العناصر الحالية.')) {
+                    resetSession();
+                    showNotification('🆕 تم بدء جلسة جديدة بنجاح');
+                }
+            } else {
+                resetSession();
+                showNotification('🆕 تم بدء جلسة جديدة بنجاح');
+            }
+        }
+
+        function resetSession() {
+            currentSession = {
+                settings: {
+                    company: document.getElementById('sessionCompany').value,
+                    calculationType: document.querySelector('input[name="calcType"]:checked').value,
+                    goldPrice: parseFloat(document.getElementById('goldPrice').value) || 0,
+                    adjustment: parseFloat(document.getElementById('adjustment').value) || 0,
+                    notes: document.getElementById('sessionNotes').value,
+                    userType: currentSession.settings.userType
+                },
+                items: [],
+                editingItemId: null
+            };
+            
+            clearAllFields();
+            displayItems();
+            calculateTotals();
+        }
+
+        function clearAllFields() {
+            document.getElementById('itemWeight').value = '';
+            document.getElementById('itemQuantity').value = '1';
+            document.getElementById('itemValue').value = '';
+            document.getElementById('itemNotes').value = '';
+            currentSession.editingItemId = null;
+            
+            showNotification('✅ تم مسح جميع الحقول بنجاح');
+        }
+
+        function deleteAllItems() {
+            if (currentSession.items.length === 0) {
+                showNotification('⚠️ لا توجد عناصر لحذفها', 'warning');
+                return;
+            }
+            
+            if (confirm(`هل تريد حذف جميع العناصر (${currentSession.items.length} عنصر)؟`)) {
+                currentSession.items = [];
+                displayItems();
+                calculateTotals();
+                showNotification('✅ تم حذف جميع العناصر بنجاح');
+            }
+        }
+
+        // ========== إدارة النظام والصلاحيات ==========
+        function checkAdminStatus() {
+            const isAdmin = localStorage.getItem('isAdmin') === 'true';
+            const managementSection = document.getElementById('systemManagement');
+            const toggleButton = document.querySelector('.toggle-management-btn');
+            
+            if (isAdmin) {
+                managementSection.style.display = 'block';
+                toggleButton.textContent = '🛠️ إخفاء الإدارة';
+                toggleButton.onclick = toggleSystemManagement;
+            } else {
+                managementSection.style.display = 'none';
+                toggleButton.textContent = '🔐 فتح الإدارة';
+                toggleButton.onclick = showAdminLogin;
+            }
+        }
+
+        function showAdminLogin() {
+            document.getElementById('adminLoginModal').style.display = 'flex';
+            document.getElementById('adminPassword').focus();
+        }
+
+        function hideAdminLogin() {
+            document.getElementById('adminLoginModal').style.display = 'none';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        function verifyAdmin() {
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                localStorage.setItem('isAdmin', 'true');
+                document.getElementById('systemManagement').style.display = 'block';
+                hideAdminLogin();
+                showNotification('✅ تم الدخول كمدير', 'success');
+                
+                const toggleBtn = document.querySelector('.toggle-management-btn');
+                toggleBtn.textContent = '🛠️ إخفاء الإدارة';
+                toggleBtn.onclick = toggleSystemManagement;
+            } else {
+                showNotification('❌ كلمة المرور خاطئة', 'error');
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('adminPassword').focus();
+            }
+        }
+
+        function toggleSystemManagement() {
+            const managementSection = document.getElementById('systemManagement');
+            const toggleButton = document.querySelector('.toggle-management-btn');
+            
+            if (managementSection.style.display === 'none') {
+                managementSection.style.display = 'block';
+                toggleButton.textContent = '🛠️ إخفاء الإدارة';
+                showNotification('🔧 تم فتح قسم الإدارة', 'info');
+            } else {
+                managementSection.style.display = 'none';
+                toggleButton.textContent = '🛠️ إظهار الإدارة';
+                showNotification('🔒 تم إغلاق قسم الإدارة', 'info');
+            }
+        }
+
+        function logoutAdmin() {
+            localStorage.removeItem('isAdmin');
+            document.getElementById('systemManagement').style.display = 'none';
+            
+            const toggleButton = document.querySelector('.toggle-management-btn');
+            toggleButton.textContent = '🔐 فتح الإدارة';
+            toggleButton.onclick = showAdminLogin;
+            
+            showNotification('👋 تم تسجيل الخروج من وضع المدير', 'info');
+        }
+
+        // ========== إدارة النظام ==========
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            if (tabId === 'companiesTab') {
+                displayCompaniesManage();
+            } else if (tabId === 'weightsTab') {
+                loadCompaniesForWeights();
+                displayWeightsManage();
+            } else if (tabId === 'pricesTab') {
+                loadCompaniesForPrices();
+                displayPricesManage();
+            }
+        }
+
+        function showPriceTab(tabId) {
+            document.querySelectorAll('.price-tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.price-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function addNewCompany() {
+            const name = document.getElementById('newCompanyName').value.trim();
+            if (!name) {
+                showNotification('⚠️ يرجى إدخال اسم الشركة', 'error');
+                return;
+            }
+            if (companiesData.some(company => company.name === name)) {
+                showNotification('⚠️ هذه الشركة موجودة بالفعل', 'error');
+                return;
+            }
+
+            companiesData.push({ 
+                name: name, 
+                weight: 0, 
+                manufacturingMerchant: 0, 
+                manufacturingConsumer: 0,
+                cashbackMerchant: 0, 
+                cashbackConsumer: 0
+            });
+            saveCompaniesData();
+            displayCompaniesManage();
+            loadCompanies();
+            document.getElementById('newCompanyName').value = '';
+            showNotification('✅ تم إضافة الشركة بنجاح');
+        }
+
+        function addNewWeight() {
+            const company = document.getElementById('weightCompanySelect').value;
+            const weight = parseFloat(document.getElementById('newWeight').value);
+            const manufacturingMerchant = parseFloat(document.getElementById('newManufacturingMerchant').value);
+            const manufacturingConsumer = parseFloat(document.getElementById('newManufacturingConsumer').value);
+            const cashbackMerchant = parseFloat(document.getElementById('newCashbackMerchant').value) || 0;
+            const cashbackConsumer = parseFloat(document.getElementById('newCashbackConsumer').value) || 0;
+
+            if (!company || !weight || isNaN(manufacturingMerchant) || isNaN(manufacturingConsumer)) {
+                showNotification('⚠️ يرجى ملء جميع الحقول المطلوبة', 'error');
+                return;
+            }
+            if (companiesData.some(item => item.name === company && item.weight === weight)) {
+                showNotification('⚠️ هذا الوزن موجود بالفعل لهذه الشركة', 'error');
+                return;
+            }
+
+            companiesData.push({ 
+                name: company, 
+                weight: weight, 
+                manufacturingMerchant: manufacturingMerchant, 
+                manufacturingConsumer: manufacturingConsumer,
+                cashbackMerchant: cashbackMerchant, 
+                cashbackConsumer: cashbackConsumer
+            });
+            saveCompaniesData();
+            displayWeightsManage();
+            clearWeightForm();
+            showNotification('✅ تم إضافة الوزن بنجاح');
+        }
+
+        function updatePrice(userType) {
+            const company = userType === 'merchant' 
+                ? document.getElementById('priceCompanySelectMerchant').value
+                : document.getElementById('priceCompanySelectConsumer').value;
+            const weight = userType === 'merchant'
+                ? parseFloat(document.getElementById('priceWeightMerchant').value)
+                : parseFloat(document.getElementById('priceWeightConsumer').value);
+            const manufacturing = userType === 'merchant'
+                ? parseFloat(document.getElementById('priceManufacturingMerchant').value)
+                : parseFloat(document.getElementById('priceManufacturingConsumer').value);
+            const cashback = userType === 'merchant'
+                ? parseFloat(document.getElementById('priceCashbackMerchant').value) || 0
+                : parseFloat(document.getElementById('priceCashbackConsumer').value) || 0;
+
+            if (!company || !weight || isNaN(manufacturing)) {
+                showNotification('⚠️ يرجى ملء جميع الحقول المطلوبة', 'error');
+                return;
+            }
+
+            const existingItem = companiesData.find(item => 
+                item.name === company && item.weight === weight
+            );
+
+            if (existingItem) {
+                if (userType === 'merchant') {
+                    existingItem.manufacturingMerchant = manufacturing;
+                    existingItem.cashbackMerchant = cashback;
+                } else {
+                    existingItem.manufacturingConsumer = manufacturing;
+                    existingItem.cashbackConsumer = cashback;
+                }
+                showNotification(`✅ تم تحديث أسعار ${userType === 'merchant' ? 'التاجر' : 'المستهلك'} بنجاح`);
+            } else {
+                if (userType === 'merchant') {
+                    companiesData.push({ 
+                        name: company, 
+                        weight: weight, 
+                        manufacturingMerchant: manufacturing, 
+                        manufacturingConsumer: 0,
+                        cashbackMerchant: cashback, 
+                        cashbackConsumer: 0
+                    });
+                } else {
+                    companiesData.push({ 
+                        name: company, 
+                        weight: weight, 
+                        manufacturingMerchant: 0, 
+                        manufacturingConsumer: manufacturing,
+                        cashbackMerchant: 0, 
+                        cashbackConsumer: cashback
+                    });
+                }
+                showNotification(`✅ تم إضافة أسعار ${userType === 'merchant' ? 'التاجر' : 'المستهلك'} بنجاح`);
+            }
+
+            saveCompaniesData();
+            displayPricesManage();
+        }
+
+        function clearWeightForm() {
+            document.getElementById('newWeight').value = '';
+            document.getElementById('newManufacturingMerchant').value = '';
+            document.getElementById('newManufacturingConsumer').value = '';
+            document.getElementById('newCashbackMerchant').value = '';
+            document.getElementById('newCashbackConsumer').value = '';
+        }
+
+        function deleteCompany(companyName) {
+            if (confirm(`هل تريد حذف الشركة "${companyName}" وجميع أوزانها؟`)) {
+                companiesData = companiesData.filter(company => company.name !== companyName);
+                saveCompaniesData();
+                displayCompaniesManage();
+                loadCompanies();
+                showNotification('✅ تم حذف الشركة بنجاح');
+            }
+        }
+
+        function deleteWeight(companyName, weight) {
+            if (confirm(`هل تريد حذف الوزن ${weight} جرام للشركة "${companyName}"؟`)) {
+                companiesData = companiesData.filter(item => 
+                    !(item.name === companyName && item.weight === weight)
+                );
+                saveCompaniesData();
+                displayWeightsManage();
+                showNotification('✅ تم حذف الوزن بنجاح');
+            }
+        }
+
+        function loadCompaniesForWeights() {
+            const select = document.getElementById('weightCompanySelect');
+            select.innerHTML = '<option value="">اختر الشركة</option>';
+            const uniqueCompanies = [...new Set(companiesData.map(c => c.name))];
+            uniqueCompanies.forEach(company => {
+                select.innerHTML += `<option value="${company}">${company}</option>`;
+            });
+        }
+
+        function loadCompaniesForPrices() {
+            const selectMerchant = document.getElementById('priceCompanySelectMerchant');
+            const selectConsumer = document.getElementById('priceCompanySelectConsumer');
+            
+            selectMerchant.innerHTML = '<option value="">اختر الشركة</option>';
+            selectConsumer.innerHTML = '<option value="">اختر الشركة</option>';
+            
+            const uniqueCompanies = [...new Set(companiesData.map(c => c.name))];
+            uniqueCompanies.forEach(company => {
+                selectMerchant.innerHTML += `<option value="${company}">${company}</option>`;
+                selectConsumer.innerHTML += `<option value="${company}">${company}</option>`;
+            });
+        }
+
+        function displayCompaniesManage() {
+            const list = document.getElementById('companiesManageList');
+            const searchTerm = document.getElementById('searchCompanyManage').value.toLowerCase();
+            list.innerHTML = '';
+            
+            const uniqueCompanies = [...new Set(companiesData.map(c => c.name))];
+            const filteredCompanies = uniqueCompanies.filter(company => 
+                company.toLowerCase().includes(searchTerm)
+            );
+            
+            filteredCompanies.forEach(company => {
+                const companyWeights = companiesData.filter(c => c.name === company && c.weight > 0);
+                const itemElement = document.createElement('div');
+                itemElement.className = 'data-item';
+                itemElement.innerHTML = `
+                    <div class="data-header">
+                        <strong>${company}</strong>
+                        <button class="btn btn-danger btn-sm" onclick="deleteCompany('${company}')">🗑️ حذف</button>
+                    </div>
+                    <div class="data-details">
+                        <span>عدد الأوزان: ${companyWeights.length}</span>
+                        <span>أصغر وزن: ${companyWeights.length > 0 ? Math.min(...companyWeights.map(w => w.weight)) : 0} جرام</span>
+                        <span>أكبر وزن: ${companyWeights.length > 0 ? Math.max(...companyWeights.map(w => w.weight)) : 0} جرام</span>
+                    </div>
+                `;
+                list.appendChild(itemElement);
+            });
+        }
+
+        function displayWeightsManage() {
+            const list = document.getElementById('weightsManageList');
+            const searchTerm = document.getElementById('searchWeightManage').value.toLowerCase();
+            list.innerHTML = '';
+            
+            const filteredWeights = companiesData.filter(item => 
+                item.weight > 0 && (
+                    item.name.toLowerCase().includes(searchTerm) || 
+                    item.weight.toString().includes(searchTerm)
+                )
+            );
+            
+            filteredWeights.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'data-item';
+                itemElement.innerHTML = `
+                    <div class="data-header">
+                        <strong>${item.name} - ${item.weight} جرام</strong>
+                        <button class="btn btn-danger btn-sm" onclick="deleteWeight('${item.name}', ${item.weight})">🗑️ حذف</button>
+                    </div>
+                    <div class="data-details">
+                        <span>المصنعية للتاجر: ${item.manufacturingMerchant} ج</span>
+                        <span>المصنعية للمستهلك: ${item.manufacturingConsumer} ج</span>
+                        <span>الكاش باك للتاجر: ${item.cashbackMerchant} ج</span>
+                        <span>الكاش باك للمستهلك: ${item.cashbackConsumer} ج</span>
+                    </div>
+                `;
+                list.appendChild(itemElement);
+            });
+        }
+
+        function displayPricesManage() {
+            const list = document.getElementById('pricesManageList');
+            list.innerHTML = '';
+            
+            const uniqueCompanies = [...new Set(companiesData.map(c => c.name))];
+            
+            uniqueCompanies.forEach(company => {
+                const companyWeights = companiesData.filter(c => c.name === company && c.weight > 0);
+                
+                if (companyWeights.length > 0) {
+                    const companyElement = document.createElement('div');
+                    companyElement.className = 'data-item';
+                    companyElement.innerHTML = `
+                        <div class="data-header">
+                            <strong>${company}</strong>
+                        </div>
+                    `;
+                    
+                    companyWeights.forEach(item => {
+                        const weightElement = document.createElement('div');
+                        weightElement.style.marginTop = '10px';
+                        weightElement.style.padding = '10px';
+                        weightElement.style.background = '#f8f9fa';
+                        weightElement.style.borderRadius = '8px';
+                        weightElement.innerHTML = `
+                            <div style="font-weight: bold; margin-bottom: 5px;">الوزن: ${item.weight} جرام</div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.9em;">
+                                <div>
+                                    <strong>🏪 التاجر:</strong><br>
+                                    المصنعية: ${item.manufacturingMerchant} ج<br>
+                                    الكاش باك: ${item.cashbackMerchant} ج
+                                </div>
+                                <div>
+                                    <strong>👤 المستهلك:</strong><br>
+                                    المصنعية: ${item.manufacturingConsumer} ج<br>
+                                    الكاش باك: ${item.cashbackConsumer} ج
+                                </div>
+                            </div>
+                        `;
+                        companyElement.appendChild(weightElement);
+                    });
+                    
+                    list.appendChild(companyElement);
+                }
+            });
+        }
+
+        function searchCompaniesManage() {
+            displayCompaniesManage();
+        }
+
+        function searchWeightsManage() {
+            displayWeightsManage();
+        }
+
+        function saveCompaniesData() {
+            localStorage.setItem('companiesData', JSON.stringify(companiesData));
+        }
+
+        // ========== النظام الرئيسي ==========
+        function setUserType(type) {
+            currentSession.settings.userType = type;
+            
+            document.querySelectorAll('.user-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.user-type-btn.${type}`).classList.add('active');
+            
+            loadItemData();
+            calculateTotals();
+            
+            showNotification(`✅ تم التبديل إلى وضع ${type === 'merchant' ? 'التاجر' : 'المستهلك'}`);
+        }
+
+        function loadCompanies() {
+            const select = document.getElementById('sessionCompany');
+            select.innerHTML = '<option value="">-- اختر الشركة --</option>';
+            const uniqueCompanies = [...new Set(companiesData.map(c => c.name))];
+            uniqueCompanies.forEach(company => {
+                select.innerHTML += `<option value="${company}">${company}</option>`;
+            });
+            displaySavedSessions();
+        }
+
+        function toggleCalculationType() {
+            const type = document.querySelector('input[name="calcType"]:checked').value;
+            currentSession.settings.calculationType = type;
+            document.getElementById('valueLabel').textContent = 
+                type === 'manufacturing' ? 'المصنعية (جنيه):' : 'الكاش باك (جنيه):';
+            loadItemData();
+        }
+
+        function loadItemData() {
+            const company = document.getElementById('sessionCompany').value;
+            const weight = parseFloat(document.getElementById('itemWeight').value);
+            if (!company || !weight) return;
+
+            const companyData = companiesData.find(c => c.name === company && c.weight === weight);
+            if (companyData) {
+                let value = 0;
+                if (currentSession.settings.calculationType === 'manufacturing') {
+                    value = currentSession.settings.userType === 'merchant' 
+                        ? companyData.manufacturingMerchant 
+                        : companyData.manufacturingConsumer;
+                } else {
+                    value = currentSession.settings.userType === 'merchant' 
+                        ? companyData.cashbackMerchant 
+                        : companyData.cashbackConsumer;
+                }
+                document.getElementById('itemValue').value = value;
+            } else {
+                document.getElementById('itemValue').value = '';
+            }
+        }
+
+        function loadCompanyData() {
+            currentSession.settings.company = document.getElementById('sessionCompany').value;
+            loadItemData();
+        }
+
+        function saveItem() {
+            const weight = parseFloat(document.getElementById('itemWeight').value);
+            const quantity = parseInt(document.getElementById('itemQuantity').value) || 1;
+            const value = parseFloat(document.getElementById('itemValue').value) || 0;
+            const notes = document.getElementById('itemNotes').value;
+            
+            if (!weight || !currentSession.settings.company) {
+                showNotification('⚠️ يرجى اختيار الشركة وإدخال الوزن أولاً', 'error');
+                return;
+            }
+
+            const item = {
+                id: currentSession.editingItemId || Date.now(),
+                weight: weight,
+                quantity: quantity,
+                value: value,
+                notes: notes,
+                totalWeight: weight * quantity
+            };
+
+            if (currentSession.editingItemId) {
+                const index = currentSession.items.findIndex(i => i.id === currentSession.editingItemId);
+                currentSession.items[index] = item;
+                currentSession.editingItemId = null;
+                showNotification('✅ تم تعديل العنصر بنجاح');
+            } else {
+                currentSession.items.push(item);
+                showNotification('✅ تم إضافة العنصر بنجاح');
+            }
+
+            updateSession();
+            clearItemFields();
+            displayItems();
+            calculateTotals();
+        }
+
+        function clearItemFields() {
+            document.getElementById('itemWeight').value = '';
+            document.getElementById('itemQuantity').value = '1';
+            document.getElementById('itemValue').value = '';
+            document.getElementById('itemNotes').value = '';
+            currentSession.editingItemId = null;
+        }
+
+        function deleteCurrentItem() {
+            if (currentSession.editingItemId) {
+                currentSession.items = currentSession.items.filter(i => i.id !== currentSession.editingItemId);
+                currentSession.editingItemId = null;
+                updateSession();
+                clearItemFields();
+                displayItems();
+                calculateTotals();
+                showNotification('✅ تم حذف العنصر بنجاح');
+            } else {
+                clearItemFields();
+            }
+        }
+
+        function editItem(itemId) {
+            const item = currentSession.items.find(i => i.id === itemId);
+            if (item) {
+                document.getElementById('itemWeight').value = item.weight;
+                document.getElementById('itemQuantity').value = item.quantity;
+                document.getElementById('itemValue').value = item.value;
+                document.getElementById('itemNotes').value = item.notes || '';
+                currentSession.editingItemId = itemId;
+                document.querySelector('.item-input').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function deleteItem(itemId) {
+            if (confirm('هل تريد حذف هذا العنصر؟')) {
+                currentSession.items = currentSession.items.filter(i => i.id !== itemId);
+                updateSession();
+                displayItems();
+                calculateTotals();
+                showNotification('✅ تم حذف العنصر بنجاح');
+            }
+        }
+
+        function displayItems() {
+            const list = document.getElementById('itemsList');
+            list.innerHTML = '';
+            currentSession.items.forEach(item => {
+                const weight21 = calculateGoldValue(item.totalWeight);
+                const goldPrice = parseFloat(document.getElementById('goldPrice').value) || 0;
+                const adjustment = parseFloat(document.getElementById('adjustment').value) || 0;
+                const goldValue = weight21 * goldPrice;
+                
+                let rate = item.value;
+                let additionalValue = 0;
+                
+                if (currentSession.settings.calculationType === 'manufacturing') {
+                    rate = item.value + adjustment;
+                    additionalValue = rate * item.totalWeight;
+                } else {
+                    rate = item.value + adjustment;
+                    additionalValue = rate * item.totalWeight;
+                }
+                
+                const itemElement = document.createElement('div');
+                itemElement.className = 'item-card';
+                itemElement.innerHTML = `
+                    <div class="item-header">
+                        <strong>${item.weight} جرام × ${item.quantity}</strong>
+                        <span>المجموع: ${item.totalWeight} جرام (عيار 24)</span>
+                    </div>
+                    <div class="item-details">
+                        <span>الوزن عيار 21: ${weight21.toFixed(2)} جرام</span>
+                        <span>${currentSession.settings.calculationType === 'manufacturing' ? 'المصنعية' : 'الكاش باك'}: ${item.value} ج/جرام</span>
+                        <span>الإضافة/الخصم: ${adjustment} ج/جرام</span>
+                    </div>
+                    <div class="item-details">
+                        <span>قيمة الذهب: ${goldValue.toFixed(2)} ج</span>
+                        <span>${currentSession.settings.calculationType === 'manufacturing' ? 'المصنعية' : 'الكاش باك'}: ${additionalValue.toFixed(2)} ج</span>
+                        <span>المجموع: ${calculateItemPrice(item)} ج</span>
+                    </div>
+                    ${item.notes ? `<div class="item-notes">${item.notes}</div>` : ''}
+                    <div class="item-actions">
+                        <button class="btn btn-warning btn-sm" onclick="editItem(${item.id})">✏️ تعديل</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteItem(${item.id})">🗑️ حذف</button>
+                    </div>
+                `;
+                list.appendChild(itemElement);
+            });
+        }
+
+        function calculateTotals() {
+            const totalWeight = currentSession.items.reduce((sum, item) => sum + item.totalWeight, 0);
+            const totalPrice = currentSession.items.reduce((sum, item) => sum + calculateItemPrice(item), 0);
+            
+            document.getElementById('totalWeight').textContent = `${totalWeight.toFixed(2)} جرام`;
+            document.getElementById('totalPrice').textContent = `${totalPrice.toFixed(2)} جنيه`;
+        }
+
+        function updateSession() {
+            currentSession.settings.company = document.getElementById('sessionCompany').value;
+            currentSession.settings.goldPrice = parseFloat(document.getElementById('goldPrice').value) || 0;
+            currentSession.settings.adjustment = parseFloat(document.getElementById('adjustment').value) || 0;
+            currentSession.settings.notes = document.getElementById('sessionNotes').value;
+        }
+
+        function saveSession() {
+            updateSession();
+            
+            if (currentSession.items.length === 0) {
+                showNotification('⚠️ لا توجد عناصر لحفظ الجلسة', 'error');
+                return;
+            }
+            
+            const session = {
+                id: Date.now(),
+                date: new Date().toLocaleString('ar-EG'),
+                ...currentSession
+            };
+            
+            let savedSessions = JSON.parse(localStorage.getItem('goldSessions')) || [];
+            savedSessions.push(session);
+            localStorage.setItem('goldSessions', JSON.stringify(savedSessions));
+            
+            displaySavedSessions();
+            showNotification('✅ تم حفظ الجلسة بنجاح');
+        }
+
+        function displaySavedSessions() {
+            const list = document.getElementById('sessionsList');
+            list.innerHTML = '';
+            
+            const savedSessions = JSON.parse(localStorage.getItem('goldSessions')) || [];
+            
+            savedSessions.reverse().forEach(session => {
+                const totalWeight = session.items.reduce((sum, item) => sum + item.totalWeight, 0);
+                const totalPrice = session.items.reduce((sum, item) => {
+                    const goldPrice = session.settings.goldPrice || 0;
+                    const adjustment = session.settings.adjustment || 0;
+                    
+                    const weight21 = calculateGoldValue(item.totalWeight);
+                    const goldValue = weight21 * goldPrice;
+                    
+                    let additionalValue = 0;
+                    let rate = item.value;
+                    
+                    if (session.settings.calculationType === 'manufacturing') {
+                        rate = item.value + adjustment;
+                        additionalValue = rate * item.totalWeight;
+                    } else {
+                        rate = item.value + adjustment;
+                        additionalValue = rate * item.totalWeight;
+                    }
+                    
+                    return sum + goldValue + additionalValue;
+                }, 0);
+                
+                const sessionElement = document.createElement('div');
+                sessionElement.className = 'session-card';
+                sessionElement.innerHTML = `
+                    <div class="session-header">
+                        <strong>${session.settings.company || 'غير محدد'}</strong>
+                        <span>${session.date}</span>
+                    </div>
+                    <div class="session-details">
+                        <span>الوزن: ${totalWeight.toFixed(2)} جرام (24)</span>
+                        <span>السعر: ${totalPrice.toFixed(2)} ج</span>
+                        <span>العناصر: ${session.items.length}</span>
+                        <span>النوع: ${session.settings.calculationType === 'manufacturing' ? 'مصنعية' : 'كاش باك'}</span>
+                        <span>المستخدم: ${session.settings.userType === 'merchant' ? 'تاجر' : 'مستهلك'}</span>
+                        <span>الإضافة/الخصم: ${session.settings.adjustment} ج/جرام</span>
+                    </div>
+                    ${session.settings.notes ? `<div class="session-notes">${session.settings.notes}</div>` : ''}
+                    <div class="session-actions">
+                        <button class="btn btn-info btn-sm" onclick="loadSession(${session.id})">📥 تحميل</button>
+                        <button class="btn btn-warning btn-sm" onclick="exportSession(${session.id})">📄 تصدير</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteSession(${session.id})">🗑️ حذف</button>
+                    </div>
+                `;
+                list.appendChild(sessionElement);
+            });
+        }
+
+        function loadSession(sessionId) {
+            const savedSessions = JSON.parse(localStorage.getItem('goldSessions')) || [];
+            const session = savedSessions.find(s => s.id === sessionId);
+            
+            if (session) {
+                currentSession = JSON.parse(JSON.stringify(session));
+                
+                document.getElementById('sessionCompany').value = currentSession.settings.company;
+                document.getElementById('goldPrice').value = currentSession.settings.goldPrice;
+                document.getElementById('adjustment').value = currentSession.settings.adjustment;
+                document.getElementById('sessionNotes').value = currentSession.settings.notes;
+                
+                const radioBtn = document.getElementById(`calc${currentSession.settings.calculationType === 'manufacturing' ? 'Manufacturing' : 'Cashback'}`);
+                if (radioBtn) radioBtn.checked = true;
+                toggleCalculationType();
+                
+                setUserType(currentSession.settings.userType || 'merchant');
+                
+                displayItems();
+                calculateTotals();
+                showNotification('✅ تم تحميل الجلسة بنجاح');
+            }
+        }
+
+        function deleteSession(sessionId) {
+            if (confirm('هل تريد حذف هذه الجلسة؟')) {
+                let savedSessions = JSON.parse(localStorage.getItem('goldSessions')) || [];
+                savedSessions = savedSessions.filter(s => s.id !== sessionId);
+                localStorage.setItem('goldSessions', JSON.stringify(savedSessions));
+                displaySavedSessions();
+                showNotification('✅ تم حذف الجلسة بنجاح');
+            }
+        }
+
+        function exportSession(sessionId) {
+            const savedSessions = JSON.parse(localStorage.getItem('goldSessions')) || [];
+            const session = savedSessions.find(s => s.id === sessionId);
+            
+            if (session) {
+                currentSession = JSON.parse(JSON.stringify(session));
+                exportDetailedPDF();
+            }
+        }
+
+        // ========== تصدير التقارير ==========
+        async function exportForWhatsApp() {
+            updateSession();
+            
+            if (currentSession.items.length === 0) {
+                showNotification('⚠️ لا توجد عناصر لتصدير التقرير', 'error');
+                return;
+            }
+            
+            try {
+                const report = document.getElementById('whatsappReport');
+                const company = document.getElementById('sessionCompany').value || 'غير محدد';
+                const date = new Date().toLocaleString('ar-EG');
+                const adjustment = parseFloat(document.getElementById('adjustment').value) || 0;
+                const userType = currentSession.settings.userType === 'merchant' ? 'تاجر' : 'مستهلك';
+                
+                document.getElementById('whatsappCompanyDate').textContent = `${company} - ${date} - ${userType}`;
+                
+                const itemsContainer = document.getElementById('whatsappItems');
+                itemsContainer.innerHTML = '';
+                
+                currentSession.items.forEach((item, index) => {
+                    const rate = item.value + adjustment;
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'whatsapp-item';
+                    itemElement.innerHTML = `
+                        ${index + 1}. ${item.weight} جرام × ${item.quantity} = ${item.totalWeight} جرام
+                        ${currentSession.settings.calculationType === 'manufacturing' ? 'المصنعية' : 'الكاش باك'}: ${rate} ج/جرام
+                        ${item.notes ? ` (${item.notes})` : ''}
+                    `;
+                    itemsContainer.appendChild(itemElement);
+                });
+                
+                const totalWeight = currentSession.items.reduce((sum, item) => sum + item.totalWeight, 0);
+                const totalPrice = currentSession.items.reduce((sum, item) => sum + calculateItemPrice(item), 0);
+                
+                document.getElementById('whatsappTotalWeight').textContent = `الإجمالي: ${totalWeight.toFixed(2)} جرام`;
+                document.getElementById('whatsappTotalPrice').textContent = `السعر: ${totalPrice.toFixed(2)} جنيه`;
+                
+                report.style.display = 'block';
+                report.style.position = 'fixed';
+                report.style.top = '50%';
+                report.style.left = '50%';
+                report.style.transform = 'translate(-50%, -50%)';
+                report.style.zIndex = '10000';
+                
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: [100, 150]
+                });
+
+                const canvas = await html2canvas(report, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: false,
+                    backgroundColor: '#ffffff'
+                });
+
+                const imgData = canvas.toDataURL('image/png', 1.0);
+                const imgWidth = 90;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 5, 5, imgWidth, imgHeight);
+                
+                const fileName = `تقرير_ذهب_${company}_${userType}_${new Date().toISOString().split('T')[0]}.pdf`;
+                pdf.save(fileName);
+
+                report.style.display = 'none';
+                report.style.position = 'absolute';
+                report.style.top = '-1000px';
+                report.style.left = '-1000px';
+                report.style.transform = 'none';
+                report.style.zIndex = 'auto';
+
+                showNotification('✅ تم تصدير PDF للواتساب بنجاح');
+
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                showNotification('❌ حدث خطأ في إنشاء PDF', 'error');
+            }
+        }
+
+        async function exportDetailedPDF() {
+            updateSession();
+            
+            if (currentSession.items.length === 0) {
+                showNotification('⚠️ لا توجد عناصر لتصدير التقرير', 'error');
+                return;
+            }
+            
+            try {
+                const report = document.getElementById('detailedReport');
+                const company = document.getElementById('sessionCompany').value || 'غير محدد';
+                const date = new Date().toLocaleString('ar-EG');
+                const goldPrice = parseFloat(document.getElementById('goldPrice').value) || 0;
+                const adjustment = parseFloat(document.getElementById('adjustment').value) || 0;
+                const calcType = currentSession.settings.calculationType === 'manufacturing' ? 'مصنعية' : 'كاش باك';
+                const userType = currentSession.settings.userType === 'merchant' ? 'تاجر' : 'مستهلك';
+                
+                document.getElementById('reportCompany').textContent = company;
+                document.getElementById('reportDate').textContent = date;
+                document.getElementById('reportGoldPrice').textContent = goldPrice;
+                document.getElementById('reportCalcType').textContent = calcType;
+                document.getElementById('reportUserType').textContent = userType;
+                document.getElementById('reportAdjustment').textContent = adjustment;
+                
+                const tableBody = document.getElementById('reportTableBody');
+                tableBody.innerHTML = '';
+                
+                currentSession.items.forEach(item => {
+                    const weight21 = calculateGoldValue(item.totalWeight);
+                    const goldValue = weight21 * goldPrice;
+                    let rate = item.value + adjustment;
+                    let additionalValue = rate * item.totalWeight;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.weight}</td>
+                        <td>${item.quantity}</td>
+                        <td>
+                            ${item.totalWeight} جرام (24)<br>
+                            ${weight21.toFixed(2)} جرام (21)
+                        </td>
+                        <td>
+                            الذهب: ${goldValue.toFixed(2)} ج<br>
+                            ${currentSession.settings.calculationType === 'manufacturing' ? 'المصنعية' : 'الكاش باك'}: ${additionalValue.toFixed(2)} ج<br>
+                            المجموع: ${calculateItemPrice(item)} ج
+                        </td>
+                        <td>${item.notes || '-'}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                const totalWeight = currentSession.items.reduce((sum, item) => sum + item.totalWeight, 0);
+                const totalPrice = currentSession.items.reduce((sum, item) => sum + calculateItemPrice(item), 0);
+                
+                document.getElementById('reportTotalWeight').textContent = `إجمالي الوزن: ${totalWeight.toFixed(2)} جرام (عيار 24)`;
+                document.getElementById('reportTotalPrice').textContent = `السعر النهائي: ${totalPrice.toFixed(2)} جنيه`;
+                
+                report.style.display = 'block';
+                report.style.position = 'fixed';
+                report.style.top = '50%';
+                report.style.left = '50%';
+                report.style.transform = 'translate(-50%, -50%)';
+                report.style.zIndex = '10000';
+                
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+
+                const canvas = await html2canvas(report, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: false,
+                    backgroundColor: '#ffffff',
+                    width: 210 * 3.78,
+                    height: 297 * 3.78
+                });
+
+                const imgData = canvas.toDataURL('image/png', 1.0);
+                const imgWidth = 190;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                
+                const fileName = `تقرير_مفصل_ذهب_${company}_${userType}_${new Date().toISOString().split('T')[0]}.pdf`;
+                pdf.save(fileName);
+
+                report.style.display = 'none';
+                report.style.position = 'absolute';
+                report.style.top = '-1000px';
+                report.style.left = '-1000px';
+                report.style.transform = 'none';
+                report.style.zIndex = 'auto';
+
+                showNotification('✅ تم تصدير PDF المفصل بنجاح');
+
+            } catch (error) {
+                console.error('Error generating detailed PDF:', error);
+                showNotification('❌ حدث خطأ في إنشاء PDF المفصل', 'error');
+            }
+        }
+
+        // ========== تهيئة النظام ==========
+        function initializeSystem() {
+            loadCompanies();
+            displaySavedSessions();
+            checkAdminStatus();
+            
+            // إزالة القيم الافتراضية لجعل الحقول فارغة
+            document.getElementById('goldPrice').value = '';
+            document.getElementById('adjustment').value = '';
+            
+            document.getElementById('goldPrice').addEventListener('input', calculateTotals);
+            document.getElementById('adjustment').addEventListener('input', calculateTotals);
+            
+            if (companiesData.length === 0) {
+                companiesData = [
+                    { name: 'شركة الذهب الوطنية', weight: 1.0, manufacturingMerchant: 50, manufacturingConsumer: 60, cashbackMerchant: 5, cashbackConsumer: 3 },
+                    { name: 'شركة الذهب الوطنية', weight: 2.0, manufacturingMerchant: 45, manufacturingConsumer: 55, cashbackMerchant: 4, cashbackConsumer: 2 },
+                    { name: 'مجوهرات الشرق', weight: 1.5, manufacturingMerchant: 60, manufacturingConsumer: 70, cashbackMerchant: 6, cashbackConsumer: 4 },
+                    { name: 'مجوهرات الشرق', weight: 3.0, manufacturingMerchant: 55, manufacturingConsumer: 65, cashbackMerchant: 5, cashbackConsumer: 3 }
+                ];
+                saveCompaniesData();
+                loadCompanies();
+            }
+            
+            console.log('✅ نظام الذهب المتكامل جاهز للاستخدام');
+        }
+
+        // بدء التشغيل عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSystem();
+        });
+    </script>
+</body>
+</html>
